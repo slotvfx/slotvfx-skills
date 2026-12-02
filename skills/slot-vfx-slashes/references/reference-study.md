@@ -17,6 +17,10 @@ Threshold: resize to 128×128, count pixels with max(R,G,B)>110, and retain fram
 
 Visual interpretation: the clean arc changes angular extent; the flame variant sheds irregular fragments; the fan concentrates light at its front; the straight cut loses its body before residual sparks disappear. These are useful distinctions, not a claim about how the artist constructed them. Reference media are not bundled as reusable production assets.
 
+## Spine weapon-slash tutorial
+
+[Spine 2D Tutorial: How to make Weapon Slash Effect](https://www.youtube.com/watch?v=8pKR9drPfQ0) was supplied by a user and studied frame by frame, captions included, in December 2026. It paints one ring whose brightest, widest part follows the weapon and whose tail is dark and thin, with strokes pointing toward the head. The ring is matched to the weapon with a parent bone for position and a child bone for rotation. In its demo the ring appears at full size within a frame, flashes for a frame, holds for about three frames and fades in place over five or six. A light on the blade and an impact flare and sparks are added last. The approved SlotVFX version of these principles is the [weapon slash recipe](weapon-slash-recipe.md).
+
 ## Supporting first-person technical sources
 
 - [Cyanilux — Sword Slash Shader Breakdown](https://www.cyanilux.com/tutorials/sword-slash-shader-breakdown/): describes an unlit ring-mesh effect driven by a moving shape texture and separate panning noise. Its masking prevents texture repeats and visible mesh boundaries. This supports separating geometry, stroke window and texture detail. The article explicitly leaves animation setup outside its scope; it does not validate SlotVFX parameters.
@@ -28,3 +32,5 @@ Visual interpretation: the clean arc changes angular extent; the flame variant s
 The rejected SlotVFX attempts used prolonged whole-crescent sprites, repeated decorative arcs, increasingly wide filament trails and many secondary layers. Tool success and attractive isolated textures did not make their motion into a convincing attack. Analytic contour noise also produced regular scallops instead of intentional torn edges.
 
 These observations justify a core-only motion pass and earlier construction changes. They do not establish that particles, trails, shaders or colored sprites are inherently unsuitable. The user rejected the visual result; do not carry those attempts forward as approved presets.
+
+A second study in December 2026, on a Spine character's sword attack, repeated some of these failures before it reached an approved result. Particle ribbons following the blade tip became parallel wires. A shader arc that slid outward and pulled back after the hit looked like slow motion. The user approved a painted comet ring that forms with the swing and fades in place after contact; see the [weapon slash recipe](weapon-slash-recipe.md).

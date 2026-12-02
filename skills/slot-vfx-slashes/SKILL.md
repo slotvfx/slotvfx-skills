@@ -19,13 +19,14 @@ For animation references, inspect the actual motion and representative frames. S
 
 | Need | Suitable starting point | Check before committing |
 |---|---|---|
+| Weapon swing on a 2D or Spine character (default) | Painted comet ring shader, tip glint and contact sparks: [weapon slash recipe](references/weapon-slash-recipe.md) | Measured pivot and tip path; head stays on the blade; ring fades in place after contact |
 | Follow a real weapon or known moving head | Textured ribbon/trail | Stable width, sparse smooth path, no folded corners; short history |
 | Fixed camera, controllable crescent sweep | Curved strip or polar shader with a moving visibility window | UV direction, moving head **and** tail, seam outside the stroke |
 | Hand-drawn tongues, changing contour or breakup that defines the style | Authored image sequence/flipbook | Registered frames, stable pivot, no ghost hold on the last frame |
 | Brief accent with little contour change | Single sprite particle | A short cue; do not describe whole-image rotation/fade as frame animation |
 | View-dependent 3D sword sweep | Curved mesh with coherent strip UVs | Actual SlotVFX mesh/material support and camera orientation |
 
-A shader or flipbook is a normal authoring choice, not a last resort after stacking unsuccessful particles. Missing MCP tools do not establish that the app lacks the feature. Inspect available schemas and use supported native controls where needed.
+For a character's weapon swing, start from the approved [weapon slash recipe](references/weapon-slash-recipe.md), not a particle ribbon. Ribbons that followed the blade tip drew parallel wires and were rejected as ugly. A shader or flipbook is a normal authoring choice, not a last resort after stacking unsuccessful particles. Missing MCP tools do not establish that the app lacks the feature. Inspect available schemas and use supported native controls where needed.
 
 ## Build the core in isolation
 
@@ -38,7 +39,7 @@ The core should communicate direction without those accents:
 - A clear bright region and lower-value body; avoid flattening all detail into white.
 - Edge detail aligned with travel. Random sinusoidal wobble across the contour creates a scalloped tube; many equal filaments create wires.
 
-For a fast attack with no supplied timing, start around **0.3–0.6 seconds of visible action**, then adjust to the animation. Make the strongest shape appear early; give dissolution a little more time than formation. This is a starting range, not a requirement for charged attacks or lingering spells. The blank pause in a review loop is separate from effect lifetime.
+For a fast attack with no supplied timing, start around **0.3–0.6 seconds of visible action**, then adjust to the animation. Make the strongest shape appear early; give dissolution a little more time than formation. This is a starting range, not a requirement for charged attacks or lingering spells. For a character's weapon swing, the approved timing is: the ring forms with the swing, flashes for 1 to 2 frames at contact and holds for about two frames. It then thins and wears away from its tail in place over about 0.2 s. Moving, growing or pulling the arc back after contact reads as slow motion. The blank pause in a review loop is separate from effect lifetime.
 
 Do not lengthen the stroke into several seconds just to make it easy to inspect. Use slow playback for inspection and return to normal speed for judgment. Do not add secondary layers to conceal a failing core. If successive changes only add noise, return to the plain silhouette and reconsider the construction.
 
@@ -60,6 +61,6 @@ Add layers by role: a broad textured body, a brighter moving edge, a few unequal
 
 ## Verify and hand off
 
-Read back properties, clip membership, frame order and shader diagnostics as applicable. Play the named clip naturally through at least two complete cycles and check entry, peak, tail and reset. Watch for birth pops, a stationary horseshoe, a full-ring seam, crossed trail triangles, a rectangular texture edge or a held final frame.
+Read back properties, clip membership, frame order and shader diagnostics as applicable. Play the named clip naturally through at least two complete cycles and check entry, peak, tail and reset. When handing a one-shot attack to the user, turn looping off so they see it play once. Watch for birth pops, a stationary horseshoe, a full-ring seam, crossed trail triangles, a rectangular texture edge or a held final frame.
 
 Review with accents disabled, at normal speed and intended size, then with accents restored. A good peak screenshot does not establish good motion. Keep the result selected/framed in SlotVFX and name the clip. Report whether it is a textured trail, shader, animated sequence or static sprite. Saving, recording, exporting and runtime parity remain separate tasks unless requested. Do not label the result approved or validated merely because the tools accepted the writes.
