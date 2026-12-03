@@ -1,6 +1,6 @@
 # Weapon slash recipe: painted comet ring
 
-**Status: approved by the user.** Built for a sword attack on a Spine character (Esoteric's public Hero sample, `attack` animation, `weapon/sword` skin) with SlotVFX MCP 0.9.88 in December 2026. The user called it good, though not as rich as the hand-painted tutorial below. Earlier versions of the same slash made with particle ribbons, multi-strand trails and a sliding arc were rejected as ugly. Use this as the default starting point for a weapon swing on a 2D character unless the user supplies another style or reference.
+**Status: approved by the user.** Built for a sword attack on a Spine character (Esoteric's public Hero sample, `attack` animation, `weapon/sword` skin) with SlotVFX MCP 0.9.88 in December 2026. The user called it good, though not as rich as the hand-painted tutorial below. Earlier versions of the same slash made with particle ribbons, multi-strand trails and a sliding arc were rejected as ugly. Use this as the default starting point for a weapon swing on a 2D character unless the user supplies another style or reference. For a fire or lava style, use the approved [lava slash recipe](lava-slash-recipe.md).
 
 What the approved result looks like over time:
 
@@ -125,7 +125,7 @@ Tuning notes:
 
 - **Size.** Set `R_OUT` to the tip radius plus 5 to 10 px, so the head's outer edge rides the tip. Set `W_MAX` to about two thirds of the blade length: the user wanted the slash wide toward the sword.
 - **Path.** Put `A_TAIL` 35° to 50° before the swing's starting angle. Fit `A_FROM`, `A_TO`, `T_SWING` and `T_HIT` to the measured tip. The head uses an ease-out (`pow 2.2`), like a fast swing.
-- **Colour.** The palette runs indigo tail, blue body, light blue, then a near-white head. Swap the four colours for other elements. A fire version would run deep red, orange, yellow, then white; it is untested.
+- **Colour.** The palette runs indigo tail, blue body, light blue, then a near-white head. Swap the four colours for other elements. For fire or lava, recolouring this ring is not enough: use the [lava slash recipe](lava-slash-recipe.md), which adds smoke and a flame layer that burns away.
 - **Fade.** The thickness halves from the inner edge, the tail wears 45% of the way toward the head, and alpha drops to 20%. The colours stay mostly the same. Darkening the whole arc to indigo during the fade looked muddy.
 - **Flash.** Adding 0.3 to `V` for about two frames around contact gives the white hit frame.
 - **Texture.** Two noise octaves on (`x` across, `u` along), stretched along the arc, give painted stroke marks. Don't put sine wobble on the outer edge.

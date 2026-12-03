@@ -20,13 +20,14 @@ For animation references, inspect the actual motion and representative frames. S
 | Need | Suitable starting point | Check before committing |
 |---|---|---|
 | Weapon swing on a 2D or Spine character (default) | Painted comet ring shader, tip glint and contact sparks: [weapon slash recipe](references/weapon-slash-recipe.md) | Measured pivot and tip path; head stays on the blade; ring fades in place after contact |
+| Weapon swing in a fire, lava or burning style | Smoke base and flame highlight in one shader, a hit flare with flame spikes, and embers at the tip and along the swing: [lava slash recipe](references/lava-slash-recipe.md) | Same swing fit as the comet ring; flame burns away from the tail; white only at contact; own clip beside any approved slash |
 | Follow a real weapon or known moving head | Textured ribbon/trail | Stable width, sparse smooth path, no folded corners; short history |
 | Fixed camera, controllable crescent sweep | Curved strip or polar shader with a moving visibility window | UV direction, moving head **and** tail, seam outside the stroke |
 | Hand-drawn tongues, changing contour or breakup that defines the style | Authored image sequence/flipbook | Registered frames, stable pivot, no ghost hold on the last frame |
 | Brief accent with little contour change | Single sprite particle | A short cue; do not describe whole-image rotation/fade as frame animation |
 | View-dependent 3D sword sweep | Curved mesh with coherent strip UVs | Actual SlotVFX mesh/material support and camera orientation |
 
-For a character's weapon swing, start from the approved [weapon slash recipe](references/weapon-slash-recipe.md), not a particle ribbon. Ribbons that followed the blade tip drew parallel wires and were rejected as ugly. A shader or flipbook is a normal authoring choice, not a last resort after stacking unsuccessful particles. Missing MCP tools do not establish that the app lacks the feature. Inspect available schemas and use supported native controls where needed.
+For a character's weapon swing, start from the approved [weapon slash recipe](references/weapon-slash-recipe.md), not a particle ribbon. For a fire or lava look, start from the approved [lava slash recipe](references/lava-slash-recipe.md). Ribbons that followed the blade tip drew parallel wires and were rejected as ugly. A shader or flipbook is a normal authoring choice, not a last resort after stacking unsuccessful particles. Missing MCP tools do not establish that the app lacks the feature. Inspect available schemas and use supported native controls where needed.
 
 ## Build the core in isolation
 
@@ -57,7 +58,7 @@ Read [SlotVFX implementation notes](references/slotvfx-implementation.md) for co
 
 The plain core is an intermediate study, not the final deliverable when the reference has rich material breakup and secondary motion. Once the motion works, complete the requested style. Read [layered slash craft](references/layered-slash-craft.md) for erosion, particle release and streak choreography. To key a sweep's progress, tail or release schedule as exact keys rather than hand-placed handles, use [motion craft](../slot-vfx-motion-craft/SKILL.md).
 
-Add layers by role: a broad textured body, a brighter moving edge, a few unequal filaments, detached fragments and residual embers. A contact flash or smoke belongs only where the reference/attack needs it. Keep the dominant motion, brightness and timing with the slash. Reusing one static crescent three times is not a substitute for three distinct attack phases.
+Add layers by role: a broad textured body, a brighter moving edge, a few unequal filaments, detached fragments and residual embers. A useful split is **base** (the main shape), **highlight** (a smaller, brighter layer with the same motion), **support** (wind and specks that never outshine the highlight) and **impact** (a hit that matches the slash and has one long thin element); the [lava slash recipe](references/lava-slash-recipe.md) shows each one built. A contact flash or smoke belongs only where the reference/attack needs it. Keep the dominant motion, brightness and timing with the slash. Reusing one static crescent three times is not a substitute for three distinct attack phases.
 
 ## Verify and hand off
 

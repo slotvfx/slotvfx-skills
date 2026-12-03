@@ -43,6 +43,8 @@ For Codex, install **all 20** `skills/<name>` folders into your Codex skills dir
 
 The sequence guidance covers the 0.9.80 tool contract: Timeline Director clip arrangements, Speed keys, sequence recording and game-export limits, plus protected Spine pose workflows. See [Timeline Director and Speed keys](skills/motion-sequence/references/timeline-director.md); use the connected build's schemas for its actual capabilities.
 
+Skills 0.9.21 adds a second approved weapon-swing style, the [lava slash recipe](skills/slot-vfx-slashes/references/lava-slash-recipe.md): a burning arc whose flame highlight burns away from the tail over a dark red smoke base, a hit flare with flame spikes, and embers at the tip and along the swing. It follows the base, highlight, support and impact anatomy from onetupthree's Anatomy Of A Slash video.
+
 Skills 0.9.20 adds an approved [weapon slash recipe](skills/slot-vfx-slashes/references/weapon-slash-recipe.md) for a character's weapon swing: a painted comet ring shader whose bright head stays on the blade, a hit flash and tip glint, contact sparks, and a fade in place after contact. It replaces particle ribbons as the starting point for these slashes.
 
 Skills 0.9.17 adds [one clip or a sequence](skills/motion-sequence/SKILL.md#one-clip-or-a-sequence): videos, trailers and multi-shot showcases are built as separate shot clips on a Timeline Director sequence, with [Spine animation bars](skills/motion-sequence/references/timeline-director.md#spine-animation-bars) for a character's actions.

@@ -21,6 +21,10 @@ Visual interpretation: the clean arc changes angular extent; the flame variant s
 
 [Spine 2D Tutorial: How to make Weapon Slash Effect](https://www.youtube.com/watch?v=8pKR9drPfQ0) was supplied by a user and studied frame by frame, captions included, in December 2026. It paints one ring whose brightest, widest part follows the weapon and whose tail is dark and thin, with strokes pointing toward the head. The ring is matched to the weapon with a parent bone for position and a child bone for rotation. In its demo the ring appears at full size within a frame, flashes for a frame, holds for about three frames and fades in place over five or six. A light on the blade and an impact flare and sparks are added last. The approved SlotVFX version of these principles is the [weapon slash recipe](weapon-slash-recipe.md).
 
+## onetupthree — Anatomy Of A Slash
+
+[Anatomy Of A Slash](https://www.youtube.com/watch?v=QyI8ZS-G9nw) by onetupthree was supplied by a user and studied frame by frame, captions included, in December 2026. It splits a slash into base, highlight, support and impact, and breaks down lava, ice and dagger examples. Measured at 30 fps, its slashes form in about 3 frames. Its erosion example breaks into concentric streaks from the tail and lasts about 11 frames. In the lava example the highlight erodes from tail to head in about 6 frames, then dark smoke lingers. The approved SlotVFX version of the lava example is the [lava slash recipe](lava-slash-recipe.md), which also lists the ice and dagger breakdowns as untested starting points.
+
 ## Supporting first-person technical sources
 
 - [Cyanilux — Sword Slash Shader Breakdown](https://www.cyanilux.com/tutorials/sword-slash-shader-breakdown/): describes an unlit ring-mesh effect driven by a moving shape texture and separate panning noise. Its masking prevents texture repeats and visible mesh boundaries. This supports separating geometry, stroke window and texture detail. The article explicitly leaves animation setup outside its scope; it does not validate SlotVFX parameters.
