@@ -1,0 +1,4 @@
+interface:
+  display_name: "SlotVFX 3D Particles"
+  short_description: "Build particle effects that hold up in real 3D"
+  default_prompt: "Use $slot-vfx-3d-particles to create or fix a 3D particle effect in my SlotVFX project."

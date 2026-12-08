@@ -9,7 +9,7 @@ Use the bundled [current workflow guide](references/workflows.md) for SlotVFX de
 
 Use these as starting recipes, not mandatory stacks. They come from the supplied pack's observations across older SlotVFX builds, including 0.9.44–0.9.50; they have not all been reproduced in this installation. Read current feature schemas and verify important behavior in the intended runtime. Scale dimensions, rates and motion to the artwork and player view. Current user requests override these examples.
 
-Preserve existing groups and layers unless editing or deletion of those targets was requested. Reuse suitable assets before generating more detail. For a complete pack, see [effect-pack workflow](../slot-vfx-effect-pack/SKILL.md); for A-to-B travel, [travel effects](../slot-vfx-travel-effects/SKILL.md); for sustained clips, [hold loops](../slot-vfx-hold-loops/SKILL.md).
+Preserve existing groups and layers unless editing or deletion of those targets was requested. Reuse suitable assets before generating more detail. For a complete pack, see [effect-pack workflow](../slot-vfx-effect-pack/SKILL.md); for A-to-B travel, [travel effects](../slot-vfx-travel-effects/SKILL.md); for layers converted to 3D, [3D particles](../slot-vfx-3d-particles/SKILL.md) (what each shape becomes in depth, facing, ground planes, checking from the side); for sustained clips, [hold loops](../slot-vfx-hold-loops/SKILL.md).
 
 ## Traps: check these before you trust a render
 
