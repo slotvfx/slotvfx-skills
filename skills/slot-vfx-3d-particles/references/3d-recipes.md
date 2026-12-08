@@ -16,7 +16,7 @@ All textures were drawn procedurally (white RGB with the shape in alpha unless n
 - **Glint** (128 px): a four-point star with a small round core.
 - **Magic circle** (512 px): two outer rings with tick marks, a band of short rune strokes, an inner ring pair, a hexagram and a small centre ring. Keep lines at least about 1% of the width: thinner lines break into dashes when the card is seen at a low angle.
 
-- **Mesh textures** (256 px, all tile left-right and top-bottom): **Noise**, soft fractal noise with high contrast; **Streaks**, noise stretched along V into long thin streaks; **Hex**, a pointy-top hex grid with thin bright lines and a faint noisy fill (4 hexes across); **Bolt strip**, a hot narrow core across the middle of U with a soft glow either side, constant along V; **Slash band**, bright at the top edge (V 1, the outer edge of an arc) fading downward, streaked along U.
+- **Mesh textures** (256 px, all tile left-right and top-bottom): **Noise**, soft fractal noise with high contrast; **Streaks**, noise stretched along V into long thin streaks; **Hex**, a pointy-top hex grid with thin bright lines and a faint noisy fill (4 hexes across); **Bolt strip**, a hot narrow core across the middle of U with a soft glow either side, constant along V; **Slash band**, bright at the top edge (V 1, the outer edge of an arc) fading downward, streaked along U. Added for the layered material: **Cells**, a 6 × 6 tileable cell pattern with bright cracked edges between cells and a faint fill; **Caustics**, thin bright ridges from warped cells, like light through water; **Wisps**, soft smoky strands warped by large noise and stretched along U; **Slash mask**, a hot thick outer edge (V 1) thinning inward to a ragged edge, with long streaks along U so a scroll or wipe reads as motion. All are white with the pattern in alpha and high contrast, made to be coloured by a gradient map.
 
 Untextured layers use the default soft dot.
 
@@ -101,71 +101,122 @@ Particle-only bolts were tried and rejected: particles placed on a bolt mask rea
 
 ## 3D Mesh recipes
 
-These use `depth.mesh` (see the skill's 3D Mesh section). "mesh" lists the mesh settings; layers without a facing stand on the floor. Ground line y 520.
+These use `depth.mesh` with the layered material (see the skill's 3D Mesh section). "mesh" lists the mesh settings; layers without a facing stand on the floor. Ground line y 520. Bursts are at time 0 unless noted. "Hold" alpha is 0 → a → a → a → 0 over life. Gradients, dark to bright:
+
+- **Ice**: #02122e, #0c4ab8, #5ad2ff, #ffffff
+- **Fire**: #1a0400, #b02a00, #ffa020, #fff4d0
+- **Gold**: #1a0c00, #a05a00, #ffc850, #ffffff
+- **Dust**: #2a2018, #6e5a44, #b49a78, #e8d8bc
+- **Violet**: #0c0220, #5a1ab0, #c070ff, #ffffff
+
+The pattern in all of them: a textured body layer, a second layer with a different texture moving another way, and a thin hot edge or ground contact, each with its own job. Colour comes from the gradient with a white ramp, so swapping one gradient re-themes the effect. Builds without the layered material: drop `noise`, `gradient`, `wipe`, `twist`, `wobble` and `glow` and colour with the ramp instead; the shapes still work but look flatter.
 
 ### Shield dome (mesh, loop)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Hex dome | Hex, y 520, burst 1, life 3.2, size 400, cyan alpha 0 → 0.9 → 0.9 → 0.9 → 0.9, additive | mesh dome, tiling 8 × 2, scroll v 0.06, rim 0.85 |
-| Energy dome | Noise, y 520, burst 1, life 3.2, size 404, blue alpha 0 → 0.6 → 0.6 → 0.6 → 0.6, additive | mesh dome, tiling 3 × 1, scroll u 0.05 v 0.12, rim 0.6 |
-| Contact ring | Noise, y 519, rate 1.5, life 1.2, prewarm 2, size 390 → 460, alpha 0.8 → 0, additive | mesh ring, innerRadius 0.85, softV 0.5, tiling 6 × 1, scroll u 0.2 |
+| Hex shell | Hex, burst 1, life 3.2, size 400, cyan hold 0.95, additive | mesh dome, segments 64, tiling 8 × 3, scroll v 0.05, rim 0.9, glow 1.8, noise scale 5 × 3 scroll u 0.04 v −0.25 mask 0.75, wobble 0.012 scale 5 speed 0.6 |
+| Energy shell | Caustics, burst 1, life 3.2, size 406, white hold 0.8, additive | mesh dome, segments 64, tiling 3 × 1, scroll u 0.03 v 0.1, rim 0.75, gradient Ice, noise scale 4 × 2 scroll u −0.06 v −0.05 distort 0.07 mask 0.3, wobble 0.02 scale 4 speed 0.8 |
+| Contact ring | Cells, y 519, rate 1.5, life 1.2, prewarm 2, size 390 → 470, alpha 0.9 → 0, additive | mesh ring, innerRadius 0.8, softV 0.5, tiling 6 × 1, scroll u 0.15, gradient Ice, glow 1.4, noise scale 8 × 1 scroll u −0.2 distort 0.05 |
 
-The rim keeps the faces you look through faint and the silhouette bright from every camera, and the hex pattern turns with the camera. From straight above the hex tiling pinches at the pole; lower U tiling if the game camera looks down.
+The noise mask makes the hex pattern shimmer in drifting patches instead of glowing evenly, and the caustic shell moving the other way gives the surface depth. From straight above the hex tiling pinches at the pole; lower U tiling if the game camera looks down.
 
 ### Lightning strike (mesh, one shot)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Main bolt | Bolt strip, y 520 (the bolt rises from its foot), bursts of 1 at 0 and 0.14, life 0.5, size 30 → 26, alpha 1 → 1 → 0 (white, lavender, violet), additive | mesh bolt, height 18, jag 0.06, restrike 14 |
-| Branch bolts | Bolt strip, y 520, bursts of 2 at 0.02 and 0.16, life 0.35, size 14 → 12, start spin ± 180, alpha 0.9 → 0.8 → 0, additive | mesh bolt, height 30, jag 0.1, restrike 20; facing flat, facingTilt x 70 (leaning out) |
+| Main bolt | Bolt strip, bursts of 1 at 0 and 0.14, life 0.5, size 30 → 26, alpha 1 → 1 → 0 (white, lavender, violet), additive | mesh bolt, height 18, jag 0.06, restrike 14, glow 1.5 |
+| Branch bolts | Bolt strip, bursts of 2 at 0.02 and 0.16, life 0.35, size 14 → 12, start spin ± 180, alpha 0.9 → 0.8 → 0, additive | mesh bolt, height 30, jag 0.1, restrike 20; facing flat, facingTilt x 70 |
 | Impact flash | default dot, y 490, bursts of 1 at 0 and 0.14, life 0.12, size 220 → 260, alpha 0.85 → 0, additive | none |
-| Shock ring | Noise, y 519, burst 1 at 0.02, life 0.45, size 60 → 520, alpha 1 → 0.7 → 0, additive | mesh ring, innerRadius 0.8, softV 0.5, dissolve 0.35, tiling 5 × 1 |
-| Sparks, Scorch | as in the particle Lightning strike, at 0.02 | as there |
+| Shock ring | Cells, y 519, burst 1 at 0.02, life 0.45, size 60 → 540, alpha 1 → 0.8 → 0, additive | mesh ring, innerRadius 0.75, softV 0.5, dissolve 0.35, tiling 5 × 1, gradient Violet, glow 1.6, noise scale 10 × 1 distort 0.06 |
+| Ground crackle | Caustics, y 518, burst 1 at 0.02, life 0.9, size 300 → 330, alpha 1 → 0.6 → 0, additive | mesh disc, softV 0.5, tiling 6 × 2, gradient Violet, glow 1.4, dissolve 0.4, noise scale 8 × 2 mask 0.5 |
+| Sparks | default dot, y 512, burst 36 at 0.02, life 0.8 ± 0.3, speed 700 ± 300, angle 90 ± 80, gravity 1400, damping 1.2, stretch 0.012, size 7 → 3, additive | thickness 10 |
+| Scorch | Smoke puff, y 519, burst 1 at 0.04, life 2.6, size 200 → 220, spin ± 180, near-black alpha 0.8 → 0.7 → 0, normal | flat, facingTilt x 90 |
 
-The bolt is a real 3D line: it foreshortens from above, kinks differently on each re-strike and each particle gets its own shape. Its ribbon turns to face the camera along its own axis.
+The crackle disc burns electric veins into the ground that dissolve away, which places the strike on the floor from every camera.
 
 ### Pillar of light (mesh, 2.6 s)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Outer beam | Streaks, y 520, burst 1, life 2.6, size 170 → 190, gold alpha 0 → 0.85 → 0.85 → 0.85 → 0, additive | mesh cylinder, height 3.2, topRadius 1.25, rim −0.75, softV 0.35, tiling 3 × 1, scroll u 0.05 v 0.7 |
-| Core beam | Streaks, y 520, burst 1 at 0.05, life 2.4, size 70 → 80, white-gold alpha 0 → 1 → 1 → 1 → 0, additive | mesh cylinder, height 8, rim −0.6, softV 0.3, tiling 2 × 2, scroll u −0.1 v 1.2 |
-| Base glow | default dot, y 519, burst 1, life 2.6, size 360 → 400, gold alpha 0 → 0.7 → 0.7 → 0.7 → 0, additive | flat, facingTilt x 90 |
-| Base ring | Noise, y 518, rate 2.5 for 2.2 s, life 0.8, size 160 → 380, alpha 0.7 → 0, additive | mesh ring, innerRadius 0.8, softV 0.5, tiling 5 × 1, scroll u 0.3 |
-| Rising motes | default dot, y 510, circle radius 60, rate 40 for 2.2 s, life 1.4, speed 260 ± 120, angle 90 ± 6, size 9 → 3, additive | thickness 110 |
+| Outer wisps | Wisps, burst 1, life 2.6, size 190 → 210, white hold 0.9, additive | mesh cylinder, height 3.4, topRadius 1.3, rim −0.7, softV 0.35, tiling 3 × 1, scroll u 0.08 v 0.6, twist 0.6, gradient Gold, noise scale 6 × 3 scroll v 0.3 u −0.05 distort 0.08 mask 0.5, wobble 0.04 scale 4 speed 1.5 |
+| Streak beam | Streaks, burst 1 at 0.03, life 2.5, size 120 → 130, pale gold hold 0.9, additive | mesh cylinder, height 5, rim −0.7, softV 0.3, tiling 3 × 1, scroll u −0.04 v 1.1, noise scale 4 × 2 scroll v 0.5 mask 0.4 |
+| Hot core | Streaks, burst 1 at 0.05, life 2.4, size 50 → 56, cream hold 1, additive | mesh cylinder, height 10, rim −0.5, softV 0.25, tiling 2 × 2, scroll u −0.1 v 1.6, glow 2 |
+| Base glow | default dot, y 519, burst 1, life 2.6, size 380 → 420, gold alpha 0 → 0.7 → 0.7 → 0.7 → 0, additive | flat, facingTilt x 90 |
+| Base ring | Cells, y 518, rate 2.5 for 2.2 s, life 0.8, size 160 → 400, alpha 0.8 → 0, additive | mesh ring, innerRadius 0.78, softV 0.5, tiling 5 × 1, scroll u 0.3, gradient Gold, glow 1.3 |
+| Rising motes | default dot, y 510, circle radius 60, rate 40 for 2.2 s, life 1.4 ± 0.4, speed 260 ± 120, angle 90 ± 6, size 9 → 3, additive | thickness 110 |
 
-A negative rim gives a soft volumetric beam with no hard edge. A soft camera-facing dot laid flat is a better ground glow than a disc mesh, whose centre has no texture detail.
+Three nested beams at different widths and speeds, each softer outside and hotter inside, read as volume. The twist and wobble keep the outer wisps from looking like a scrolling tube.
 
 ### Tornado (mesh, loop)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Funnel | Streaks, y 520, burst 1, life 3.2, size 120, dust-brown alpha 0 → 0.55 → 0.55 → 0.55 → 0.55, normal | mesh cylinder, height 3.4, topRadius 3, rim −0.7, softV 0.25, tiling 3 × 1, scroll u 0.9 v 0.35 |
-| Inner swirl | Noise, y 520, burst 1, life 3.2, size 90, pale sand alpha 0 → 0.4 → 0.4 → 0.4 → 0.4, additive | mesh cylinder, height 4, topRadius 3.2, rim −0.8, softV 0.3, tiling 2 × 2, scroll u 1.4 v 0.5 |
-| Spiral band | Streaks, y 520, burst 1, life 3.2, size 150, spin 0 → −900, alpha 0 → 0.45 → 0.45 → 0.45 → 0.45, additive | mesh spiral, height 2.8, topRadius 2.4, turns 3, softU 0.15, softV 0.4, rim −0.4 |
-| Ground dust | Noise, y 519, rate 2, life 1.4, prewarm 1.5, size 180 → 420, alpha 0.4 → 0, normal | mesh ring, innerRadius 0.35, softV 0.5, tiling 4 × 1, scroll u 0.6 |
+| Outer wall | Wisps, burst 1, life 3.2, size 130, white hold 0.95, normal | mesh cylinder, segments 64, height 3.4, topRadius 3.2, rim −0.6, softV 0.25, tiling 3 × 1, scroll u 0.5 v 0.25, twist 0.7, gradient Dust, noise scale 6 × 3 scroll u 0.25 v 0.1 mask 0.55 distort 0.06, wobble 0.07 scale 4 speed 1.2 |
+| Mid wall | Wisps, burst 1, life 3.2, size 100, cream hold 0.5, additive | mesh cylinder, segments 64, height 3.8, topRadius 3.2, rim −0.75, softV 0.3, tiling 2 × 2, scroll u 1 v 0.4, twist 1, gradient Dust, noise scale 5 × 2 scroll u 0.6 v 0.2 mask 0.6, wobble 0.05 scale 3 speed 2 |
+| Inner core | Streaks, burst 1, life 3.2, size 50, cream hold 0.55, additive | mesh cylinder, height 7, topRadius 3.6, rim −0.8, softV 0.3, tiling 3 × 2, scroll u 1.6 v 0.6, twist 1.4 |
+| Debris band | Wisps, burst 1, life 3.2, size 150, spin 0 → −900, sand hold 0.6, normal | mesh spiral, height 2.8, topRadius 2.4, turns 3, softU 0.15, softV 0.4, rim −0.4, scroll u 0.8, noise scale 8 × 1 mask 0.5 |
+| Ground dust | Wisps, y 519, rate 2, life 1.4, prewarm 1.5, size 180 → 460, brown alpha 0.55 → 0, normal | mesh ring, innerRadius 0.3, softV 0.5, tiling 4 × 1, scroll u 0.6, twist 0.5, noise scale 6 × 2 distort 0.08 mask 0.4 |
 
-U scroll turns the walls; V scroll lifts them. Add the particle tornado's debris and dust layers around it for life.
+Each wall turns faster toward the core. The wobble makes the funnel bend and breathe; without it the walls look like rigid cones.
 
 ### Sword slash (mesh, one shot)
 
+All three layers: y 360, facing flat, facingTilt x 25 y −20, additive.
+
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Slash arc | Slash band, y 360, burst 1, life 0.4, size 460 → 520, spin 150 → 30, alpha 0.9 → 0.7 → 0 (white, ice blue, blue), additive | mesh arc, sweep 170, innerRadius 0.55, taper 0.85, softU 0.12, dissolve 0.3, scroll u −1.5; facing flat, facingTilt x 25 y −20 |
-| Slash core | Slash band, y 360, burst 1 at 0.02, life 0.3, size 450 → 500, spin 140 → 40, alpha 0.8 → 0, additive | mesh arc, sweep 120, innerRadius 0.88, taper 0.9, softU 0.2; same facing |
+| Slash body | Slash mask, burst 1, life 0.42, size 480 → 520, spin 120 → 80, alpha 1 → 1 → 0.6 | mesh arc, sweep 200, innerRadius 0.5, taper 0.7, softU 0.05, scroll u −1.2, wipe 0.75, gradient #0a2a70, #2a80ff, #a0ecff, #ffffff, glow 2.4, dissolve 0.3, noise scale 10 × 2 scroll u −2 mask 0.35 distort 0.05 |
+| Edge glint | Bolt strip, burst 1 at 0.01, life 0.36, size 470 → 510, spin 120 → 80, alpha 1 → 0.5 | mesh arc, sweep 200, innerRadius 0.93, taper 0.9, wipe 0.45, glow 2.2 |
+| Wake wisps | Wisps, burst 1 at 0.04, life 0.6, size 470 → 560, spin 115 → 70, alpha 0.8 → 0.5 → 0 | mesh arc, sweep 200, innerRadius 0.35, taper 0.6, wipe 0.9, gradient Ice, dissolve 0.5, scroll u −0.6 v 0.2, noise scale 6 × 2 distort 0.1 |
 
-The arc starts centred on the card's right; spin turns it into place and sweeps it. Seen edge-on a flat slash thins to a line, as in any 3D game; tilt it toward the main camera.
+The wipe draws the slash on from one tip and off at the other, which reads as a cut rather than a shape fading in. The wisps trail slightly behind and wider. Seen edge-on a flat slash thins to a line; tilt it toward the main camera.
 
 ### Ground blast (mesh, one shot)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Blast dome | Noise, y 520, burst 1, life 0.7, size 80 → 460, alpha 1 → 0.8 → 0 (cream, orange, red-orange), additive | mesh dome, height 0.7, rim 0.6, dissolve 0.35, tiling 4 × 2, scroll v 0.6 |
-| Shock torus | Noise, y 516, burst 1 at 0.04, life 0.6, size 120 → 640, alpha 0.9 → 0, additive | mesh torus, innerRadius 0.86, height 0.5, rim −0.4, tiling 6 × 1, scroll u 0.5 |
-| Dust ring | Noise, y 519, burst 1 at 0.06, life 1.1, size 140 → 720, grey-brown alpha 0.6 → 0, normal | mesh ring, innerRadius 0.55, softV 0.5, dissolve 0.5, tiling 5 × 1 |
+| Fire dome | Cells, burst 1, life 0.75, size 80 → 480, alpha 1 → 0.85 → 0, additive | mesh dome, segments 64, height 0.75, rim 0.5, dissolve 0.45, tiling 5 × 2, scroll v 0.5, gradient Fire, glow 1.4, noise scale 6 × 3 scroll v 0.6 distort 0.1, wobble 0.06 scale 5 speed 3 |
+| Shock torus | Wisps, y 516, burst 1 at 0.04, life 0.6, size 120 → 660, alpha 0.9 → 0, additive | mesh torus, innerRadius 0.86, height 0.5, rim −0.4, tiling 6 × 1, scroll u 0.5, gradient Fire, noise scale 12 × 1 mask 0.4 |
+| Dust ring | Wisps, y 519, burst 1 at 0.06, life 1.2, size 140 → 760, grey-brown alpha 0.7 → 0, normal | mesh ring, innerRadius 0.5, softV 0.5, dissolve 0.5, tiling 5 × 1, twist 0.3, noise scale 8 × 2 distort 0.08 |
+| Flash | default dot, y 480, burst 1, life 0.15, size 300 → 360, cream to orange alpha 0.9 → 0, additive | none |
 
-Dissolve breaks the dome up as it fades instead of leaving a fading glass bowl. Add the ground slam's debris and sparks for a full hit.
+The cell texture through the fire gradient gives lava-like cracks that dissolve as the dome fades. Add the ground slam's debris and sparks for a full hit.
+
+### Portal vortex (mesh, loop)
+
+All three layers: y 300, burst 1, life 3.2, additive, facing flat, facingTilt x 0 (standing, facing the front camera).
+
+| Layer | Setup | Depth |
+| --- | --- | --- |
+| Vortex disc | Wisps, size 360, white hold 1 | mesh disc, segments 64, tiling 3 × 1, scroll u −0.25 v −0.35, twist 1.5, softV 0.15, gradient Violet, glow 1.3, noise scale 6 × 2 scroll u −0.4 v −0.2 distort 0.08 mask 0.35 |
+| Rim ring | Cells, size 380, white hold 1 | mesh ring, innerRadius 0.88, softV 0.5, tiling 8 × 1, scroll u 0.2, gradient Violet, glow 1.8, noise scale 12 × 1 scroll u −0.5 distort 0.05 |
+| Swirl torus | Wisps, size 400, spin 0 → 400, lilac hold 0.6 | mesh torus, segments 64, innerRadius 0.9, height 0.4, rim −0.3, tiling 4 × 1, scroll u 0.6 v 0.4, noise scale 10 × 2 mask 0.6, wobble 0.03 scale 6 speed 2 |
+
+Twist plus a negative V scroll on the disc pulls the wisps into a spiral that drains toward the centre.
+
+### Path shapes
+
+Make the path with `slotfx_create_entity` (entityType `path`, `nodes` with x, y and optional z), then point the mesh at it with `pathId`. Ground line y 520, effect at x 640.
+
+| Effect | Path | Layers |
+| --- | --- | --- |
+| Chalice of light (lathe, 3 s) | The right half of the outline from the axis at the floor: (600, 520), (660, 516), (668, 506), (618, 490), (612, 440), (620, 410), (680, 380), (720, 330), (730, 290) | **Shell**: Wisps, burst 1, size 220, white hold 1, additive; mesh lathe, segments 64, tiling 3 × 1, scroll u 0.05 v 0.5, rim −0.5, softV 0.08, gradient Gold, glow 1.4, noise scale 6 × 3 scroll v 0.3 distort 0.06 mask 0.3. **Lines**: Streaks, size 224, pale gold hold 0.8; mesh lathe, segments 64, tiling 4 × 1, scroll u −0.1 v 0.9, rim 0.7, softV 0.05 |
+| Energy coil (sweep, 1.2 s) | 37 points rising round the axis, three turns: x 640 + 110 cos a, y 520 − 7 i, z 110 sin a | **Tube**: Noise, burst 1, life 1.2, size 260, white hold 1, additive; mesh sweep, tube 0.025, taper 0.5, tiling 8 × 1, scroll u −2, wipe 0.5, gradient Ice, glow 2.2, rim −0.3. **Glow**: Wisps, burst 1 at 0.03, life 1.25, cyan hold 0.5; mesh sweep, tube 0.06, taper 0.6, tiling 6 × 1, scroll u −1.2 v 0.3, wipe 0.6, rim −0.8 |
+| Star rune (extrude, 3 s) | A star path (shapeType `star`, 5 points, outer radius 110, inner 48) | **Slab**: Cells, y 400, burst 1, size 220, spin 0 → 360, white hold 1, additive; mesh extrude, height 0.15, scroll u 0.05 v 0.1, gradient Gold, glow 1.6, rim 0.4, noise scale 4 × 4 scroll u 0.1 v −0.2 distort 0.04 |
+
+The coil's wipe sends energy up the path and off the top. Its nodes had no curve handles, so the tube shows slight corners; more points or handles smooth it.
+
+### Imported models
+
+Import with `slotfx_import_asset` (type `model-3d`, data `data:model/gltf-binary;base64,…` for .glb or `data:model/obj;base64,…` for .obj) and use `shape: "model"`, `assetId`.
+
+| Effect | Model | Layer |
+| --- | --- | --- |
+| Crystal burst (one shot) | A six-sided crystal with pointed ends, about 50 triangles | y 480, burst 7, life 2.4 ± 0.3, speed 420 ± 160, angle 90 ± 50, gravity 700, size 70 → 50 ± 30, spin ± 180, Caustics, white hold 1, additive; thickness 120, facing tumble, tumbleSpeed 240, mesh model, tiling 2 × 1, scroll v 0.4, gradient Violet, glow 1.6, rim 0.6 |
+| Spectral sword (3 s) | A blade, guard and grip, about 40 triangles | burst 1, size 300, spin 0 → 180, Streaks, pale cyan hold 1, additive; mesh model, tiling 1 × 3, scroll v 0.8, rim 0.5, glow 1.6, noise scale 3 × 6 scroll v 0.5 mask 0.4 |
+
+Tumbling crystals keep their faceted silhouette from every camera, which a camera-facing sprite cannot do. A thin model like a sword reads faint at a distance; raise `glow` or add a soft camera-facing glow layer along it.
 
 ## Baking a 2D effect into a 3D sprite
 
