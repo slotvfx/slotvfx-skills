@@ -9,12 +9,12 @@ All textures were drawn procedurally (white RGB with the shape in alpha unless n
 - **Smoke puff** (128 px): a soft disc whose edge is pushed in and out by fractal noise, with a second noise breaking up the inside. Billowy, not a clean circle.
 - **Shock ring** (256 px): a thin bright ring at about 82% of the radius with a softer band just inside it, lightly broken by noise.
 - **Dust ring** (256 px): a wide soft band at about 72% of the radius, strongly broken by noise.
-- **Flame tongue** (128 px): a teardrop pointing up, narrow tip, noisy edge, brighter at the base.
+- **Flame puffs** (128 px, three variants): a soft disc whose edge is pushed in and out by large noise, with finer noise cutting wisps into it. Soft everywhere, no straight edges. (A teardrop flame-tongue texture was tried first and read as hard triangles in 3D; do not use one.)
+- **Bolt and shield sheets**: 12-frame spritesheets (4 × 3, 256 px cells) baked from the editor's 2D Lightning and Shield effects, see "Baking a 2D effect into a 3D sprite" below.
 - **Rock chip** (128 px): an irregular 7-sided polygon with grey-brown RGB shading lit from the top left (not white).
 - **Gold coin** (128 px): a gold disc with a rim, shaded in RGB.
 - **Glint** (128 px): a four-point star with a small round core.
 - **Magic circle** (512 px): two outer rings with tick marks, a band of short rune strokes, an inner ring pair, a hexagram and a small centre ring. Keep lines at least about 1% of the width: thinner lines break into dashes when the card is seen at a low angle.
-- **Bolt mask** (64×256): a jagged vertical line with a faint halo, used as an emission image, not as a sprite.
 
 Untextured layers use the default soft dot.
 
@@ -80,33 +80,45 @@ With a floor collider the coins land and bounce. Tumbling turns each coin edge-o
 
 The rim is a ring texture facing the camera at the sphere's diameter, so the dome has a bright outline from every side. The sparks show the surface.
 
+Patterned variant (closer to a game shield): replace Rim and Body with one **Shield sheet** layer: the baked 2D Shield effect (Hex pattern, Aspect 1), centre y 350, rate 1, life 3, max 1, prewarm 3, Sprite Sheet 4 × 3, 12 frames, 12 fps, loop, size 380 (or the sheet's aspect corrected with separate sizes), white alpha 0.9, additive, camera-facing. Keep the shell sparks (outer radius 186, inner 182, rate 120) and the contact ring. A sphere seen from any angle is a circle, so a camera-facing sheet is correct for a dome's outline; only its pattern does not turn with the camera.
+
 ## Lightning strike (one shot)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Bolt | Emission Shape image (the bolt mask, scale 2.2), centred at y 236, bursts of 900 at 0, 0.09 and 0.16, life 0.07, speed 0, size 6 → 5, white alpha 1 → 0.7, additive, max 2000 | thickness 6 |
-| Bolt glow | the same mask and bursts with 120 particles, size 44 → 40, blue alpha 0.22 → 0.12, additive | thickness 6 |
-| Impact flash | y 490, bursts of 1 at 0, 0.09, 0.16, life 0.1, size 200 → 240, alpha 0.9 → 0, additive | none |
-| Shock ring | shock ring, y 518, burst 1, life 0.3, size 40 → 460, additive | flat, facingTilt x 90 |
-| Sparks | default dot, y 512, burst 36, life 0.8, speed 700 ± 300, angle 90 ± 80, gravity y 1400, damping 1.2, Face Direction, Stretch With Motion 0.012, size 7 → 3, additive | thickness 10 |
-| Scorch | smoke puff, y 519, burst 1 at 0.02, life 2.6, size 240, near-black alpha 0.95 → 0.85 → 0, normal | flat, facingTilt x 90 |
-| Embers | y 516, burst 14 at 0.05, life 1.4, speed 60, gravity y −60, turbulence 40, size 6 → 2, additive | thickness 80, jiggleZ 40 |
-| Smoke | smoke puff, y 490, burst 8 at 0.12, life 2, speed 60, gravity y −60, size 70 → 180, spin, alpha 0 → 0.35, normal | thickness 60, jiggleZ 20 |
+| Bolt sheet | the baked 2D Lightning effect (vertical, 12 frames), centre y 270 so the bolt's foot meets the ground, burst 1 at 0, life 0.55, size 540, Sprite Sheet 4 × 3, 12 frames, 16 fps, no loop, white alpha 1, additive | none (faces the camera) |
+| Impact flash | y 490, bursts of 1 at 0.12 and 0.5 (the strike and the re-strike in the sheet), life 0.12, size 220 → 260, alpha 0.85 → 0, additive | none |
+| Shock ring | shock ring, y 518, burst 1 at 0.12, life 0.35, size 40 → 460, lavender alpha 1 → 0.6 → 0, additive | flat, facingTilt x 90 |
+| Sparks | default dot, y 512, burst 36 at 0.12, life 0.8, speed 700 ± 300, angle 90 ± 80, gravity y 1400, damping 1.2, Face Direction, Stretch With Motion 0.012, size 7 → 3, additive | thickness 10 |
+| Scorch | smoke puff, y 519, burst 1 at 0.14, life 2.6, size 200 → 220, near-black alpha 0.8 → 0.7 → 0, normal | flat, facingTilt x 90 |
+| Smoke | smoke puff, y 490, burst 8 at 0.25, life 2, speed 60, gravity y −60, size 70 → 180, spin, alpha 0 → 0.35 → 0, normal | thickness 60, jiggleZ 20 |
 
-The bolt is made of particles sitting on the mask's pixels, so it is a real shape in the scene: from above it shortens toward the impact instead of running past it. Three quick bursts give the flicker.
+Time the ground layers to the frame where the baked bolt touches the ground (here about 0.12 s), not to 0. From front, three-quarter and side the bolt is crisp and branched. From straight above it still runs past the ground, because a camera-facing sprite does not shorten; for top-down games keep the bolt short or use a flat flash and ring only.
+
+Particle-only bolts were tried and rejected: particles placed on a bolt mask read as a dotted, glittery line, and a fast particle with a ribbon trail records only a point or two per simulation step, so it draws a straight tapered smear, not a jagged bolt.
+
+## Baking a 2D effect into a 3D sprite
+
+The editor's 2D effect layers (Lightning, Shield, Fire, Energy Beam, Shockwave, mesh effects and the rest) do not show in the 3D view or the 3D players yet; the 3D view says "Not shown in 3D yet". To use one in a 3D effect:
+
+1. Put the 2D effect in a group in the clip, alone and visible, and shape it in 2D (for a dome set the Shield's Aspect to 1; for a strike make the Lightning vertical).
+2. Bake it: `slotfx_bake_timeline_preview` without `view3d` (or the group's Bake panel), with `renderSpritesheet: true`, a frame count that fits the sheet (12 frames at 1280 px wide needs `maxSheetSide` 4096), and `uniformGrid: true`.
+3. Crop every frame to one square box around the effect (the union of the frames' bounds), scale to 256 px cells, and pack them into a sheet. Import it with `slotfx_import_asset` and `spritesheet: { columns, rows, frameCount }`.
+4. Play it on one camera-facing 3D particle with `particle.spriteSheet.tilesX/tilesY/frameCount/fps/loop`, life equal to the frames ÷ fps (shorter to cut a trailing re-strike), and build the 3D parts around it (ground ring, scorch, sparks, smoke) as particles.
 
 ## Fire (loop)
 
 | Layer | Setup | Depth |
 | --- | --- | --- |
-| Tongues | flame tongue, Emission Shape cone (radius 42) at y 505, rate 60, life 0.65, speed 230 ± 50, angle 90 ± 12, gravity y −260, damping 2.5, turbulence 60, Face Direction with texture rotation −90, separate sizes 150×80 → 90×34, fire ramp alpha 0 → 0.45 → 0.45 → 0.32 → 0.14 → 0, additive | jiggleZ 40 |
-| Core | Emission Shape sphere (radius 22) at y 495, rate 30, life 0.35, speed 80, gravity y −200, size 70 → 20, white-yellow alpha 0 → 0.35 → 0, additive | none |
+| Flames | flame puff A, Emission Shape cone (radius 38) at y 498, rate 70, life 1.0 ± 0.2, speed 95 ± 20, angle 90 ± 10, gravity y −260, damping 0.6, turbulence 45 (time scale 1.5), size 64 ± 20 → 16, start spin ± 180, end spin 50, ramp ffb85a → ffa040 → ff8226 → e0461a → 8a1c10 → 2a0a08 with alpha 0 → 0.34 → 0.3 → 0.22 → 0.1 → 0, additive, max 200 | jiggleZ 30 |
+| Licks | flame puff B, cone (radius 30) at y 490, rate 40, life 0.75 ± 0.15, speed 150 ± 30, angle 90 ± 14, gravity y −320, damping 0.8, turbulence 70 (time scale 2), Face Direction, Stretch With Motion 0.006, size 52 ± 12 → 10, ramp alpha 0 → 0.3 → 0.25 → 0.12 → 0, additive, max 120 | jiggleZ 40 |
+| Core | flame puff C, sphere (radius 18) at y 492, rate 30, life 0.45, speed 40, gravity y −160, damping 2, size 48 → 24, start spin ± 180, pale yellow alpha 0 → 0.25 → 0, additive | none |
 | Embers | sphere radius 40 at y 460, rate 16, life 1.8, speed 70, gravity y −160, turbulence 70, Face Direction, Stretch With Motion 0.012, size 6 → 2, additive | jiggleZ 70 |
 | Smoke | smoke puff, sphere radius 35 at y 350, rate 7, life 3, gravity (20, −60), size 70 → 200, spin, dark alpha 0 → 0.3 → 0, normal | jiggleZ 30 |
-| Heat glow | y 450, rate 2, life 1.2, size 300, orange alpha 0 → 0.15 → 0, additive | none |
+| Heat glow | y 450, rate 2, life 1.2, size 300, orange alpha 0 → 0.22 → 0, additive | none |
 | Floor light | y 518, rate 2, life 1.2, size 340 → 360, orange alpha 0 → 0.42 → 0, additive | flat, facingTilt x 90 |
 
-The sphere and cone emission shapes are already volumes in 3D, so this fire needs no thickness. Face Direction points each tongue along its flight; the texture rotation turns the tongue art (drawn pointing up) to match.
+The flame shape comes from many soft, spinning, noisy puffs that rise faster as they go up and shrink, so the body tapers into flickering licks; the Licks layer stretches its puffs along their flight for upward streaks with soft edges. Keep body alphas low (about 0.3): the base, where every puff overlaps, otherwise turns into a white blob.
 
 ## Earlier tested starting points
 
