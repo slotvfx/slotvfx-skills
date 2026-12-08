@@ -195,6 +195,19 @@ All three layers: y 300, burst 1, life 3.2, additive, facing flat, facingTilt x 
 
 Twist plus a negative V scroll on the disc pulls the wisps into a spiral that drains toward the centre.
 
+### Plasma core (shader-graph mesh, loop)
+
+Make the graph first: `slotfx_create_shader_graph` with `presetId: "plasma_orb"` and `graphId: "plasma-core"`. The two spheres are 3D Mesh layers (`depth.object: {}`), so their colour ramps are constant (a fade-in ramp would hide them). Core at y 340, ground line y 520.
+
+| Layer | Setup | Depth |
+| --- | --- | --- |
+| Plasma core | Noise, burst 1, size 200, white, constant alpha 1, additive | mesh sphere, segments 48, shaderGraphId plasma-core, rim −0.3; object {} |
+| Rim shell | Noise, burst 1, size 214, white, constant alpha 0.9, additive | mesh sphere, segments 48, tiling 3 × 2, scroll u 0.08 v −0.1, rim 0.85, gradient Violet, glow 1.6, wobble 0.015 scale 4 speed 0.8; object {} |
+| Ground glow | default dot, y 518, burst 1, life 3, size 320 → 340, violet alpha 0 → 0.45 → 0, additive | flat, facingTilt x 90 |
+| Sparks | default dot, sphere radius 104, rate 30, life 0.9 ± 0.3, speed 160 ± 60, angle 90 ± 180, damping 1.5, size 6 → 2, white to violet alpha 1 → 0, additive | jiggleZ 20 |
+
+The graph gives the swirling plasma, which the built-in material cannot make; the rim shell on top outlines the ball from every angle, and the ground glow places it above the floor. A negative rim on the core softens its silhouette so the shell's edge reads as the surface.
+
 ### Path shapes
 
 Make the path with `slotfx_create_entity` (entityType `path`, `nodes` with x, y and optional z), then point the mesh at it with `pathId`. Ground line y 520, effect at x 640.
