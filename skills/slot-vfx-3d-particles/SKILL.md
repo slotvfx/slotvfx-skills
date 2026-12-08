@@ -1,6 +1,6 @@
 ---
 name: slot-vfx-3d-particles
-description: Create, convert or repair SlotVFX particle effects that play in real 3D (3D particle layers in the editor's 3D view and the Three.js / Pixi 3D players). Covers converting 2D layers, depth and volume, tilt for ground and wall planes, sprite facing (camera, flat, tumble), draw order and additive build-up in depth, checking from several cameras, and the 3D runtime limits. Use with the 2D particle skills, which still decide the look.
+description: Create, convert or repair SlotVFX particle effects that play in real 3D (3D particle layers in the editor's 3D view and the Three.js / Pixi 3D players). Covers converting 2D layers, depth and volume, tilt for ground and wall planes, sprite facing (camera, flat, tumble), draw order and additive build-up in depth, checking from several cameras, the 3D runtime limits, 3D craft (timing stages, layering, blend roles) and tested recipes (ground slam, magic circle, tornado, coin fountain, shield dome, lightning, fire). Use with the 2D particle skills, which still decide the look.
 ---
 
 # 3D particles in SlotVFX
@@ -28,12 +28,14 @@ Read this before converting a 2D recipe. These defaults are the most common caus
 | Rectangle | A box whose depth is the smaller of its width and height. | A wide, short rectangle (ground-line fire) is a thin sheet: set `depth.thickness` to about the width for a round base. |
 | Line | A box with no depth. | Set `thickness` if it should have volume. |
 | Circle or ring | A cylinder along depth, as deep as its diameter, so a ring reads as a tube or a ball from the side. | `thickness` 0–10 for a flat disc or ring; about the diameter for a round volume. |
+| Emission shape `sphere` (`emissionRadius`, `emissionSphereFill`) | A real 3D sphere: shell when fill is 0, solid when 1. | Use it for domes, shields, auras and explosions instead of faking a ball with a circle. |
+| Emission shape `cone` (`emissionRadius` plus the launch angle and spread) | A 3D cone of births and directions. | Fountains, jets, muzzle bursts. |
 | Orbit emitter (`emitterType` 1) | A sphere shell. | For a flat swirl (portal, vortex), use a ring shape with tangential and radial acceleration (origin at the emitter) and a small `thickness`. |
 | Turbulence / Jiggle X and Y | Wobble only in the canvas plane, so the cloud stays a sheet. | Add `depth.jiggleZ` near the X/Y amount. |
 
 ## Depth settings (`particle.emitter3d.depth`)
 
-- `tilt {x, y, z}`: turns the emitter, its spawn shape and its radial/tangential forces. `x` 90 lays a disc, ring or swirl flat on the ground; `x` 90 on an upward emitter points it at the viewer. Gravity, wind and Gravity Z stay in world space.
+- `tilt {x, y, z}`: turns the emitter, its spawn shape, its launch direction and its radial/tangential forces. `x` 90 lays a disc, ring or swirl flat on the ground; `x` 90 on an upward emitter points it at the viewer. Gravity, wind and Gravity Z stay in world space. So for anything that should rise from a ground disc (columns, dust, fire, motes), tilt the disc flat and make it rise with negative world gravity (y up is negative) and little launch speed, not with speed and angle, which the tilt turns toward the viewer.
 - `thickness`: spawn depth in px for area shapes.
 - `gravityZ`, `windZ`, `jiggleZ`: motion along depth, beside the 2D X/Y values.
 - `facing`: how each sprite turns.
@@ -49,11 +51,32 @@ Read this before converting a 2D recipe. These defaults are the most common caus
 
 - **Give each material a facing.** One layer of light (camera-facing), one of matter (tumble or flat), one on the ground (flat). An effect made only of camera-facing dots reads as a ball of dots from every side.
 - **Anchor to the ground.** A flat light pool, scorch or dust ring under the effect (`facing: "flat"`, `facingTilt.x` 90, at the ground line) does more to place an effect in 3D than any amount of volume. A short-lived ground ring at the impact frame reads as a shockwave.
-- **Volume from many smaller sprites.** Spread births through `thickness` and `jiggleZ` so the cloud keeps its shape as the camera turns. Big single sprites (a flash, a void disc, a halo) are fine for light but read as flat discs when they are meant to be solid.
+- **Spawn above the ground, not on it.** A sprite centred on the ground line pokes below the floor by half its size. Lift ground-born layers by about half their start size, or fade them in from alpha 0 as they rise.
+- **Long upright shapes from many sprites.** A camera-facing card always turns to face the viewer, so one tall card (a beam, a light column, a bolt) does not shorten when seen from above and runs past the ground. Build a column from many rising soft sprites spawned on a flat disc, and a bolt with `emissionShape: "image"` on a bolt mask, so each particle sits at a real point in space.
+- **A sphere needs a rim.** A dome or shield of camera-facing dots reads as a fuzzy ball. Add one large camera-facing ring card (a soft ring texture, additive, low alpha) at the sphere's centre: it always outlines the silhouette like a glancing-light edge, from every angle.
+- **Volume from many smaller sprites.** Spread births through `thickness`, a `sphere` shape and `jiggleZ` so the cloud keeps its shape as the camera turns. Big single sprites (a flash, a void disc, a halo) are fine for light but read as flat discs when they are meant to be solid.
+- **Orbits that hold their radius.** With tangential acceleration `a` and damping `d`, particles settle at a speed of about `a / d`. To keep them on a circle of radius `r`, radial acceleration must be about `−speed² / r` (origin at the emitter). Weaker pull gives a widening funnel (good for a tornado top), stronger pull collapses the ring.
+- **Streaks: stretch a round dot.** For sparks and fast debris use the default round soft dot with Stretch With Motion (stretch = 1 + speed × multiplier; useful multipliers are about 0.004–0.02). A texture that is already a streak, stretched again, renders as a beaded dotted line.
+- **Thin lines on flat cards shimmer edge-on.** Fine rune lines on a flat magic circle break into dots at low camera angles. Keep line work at least 3–4 px wide on the texture, and add a soft camera-facing glow over the circle so it still reads when seen almost edge-on.
 - **Additive build-up.** In depth more sprites line up behind each other along the view, so the same additive stack that looked right in 2D can blow out to white, especially from the side. Starting points: lower the peak alpha of the body layers to about 0.5–0.6, keep only a small hot core near white, and use fewer, larger sprites for the body.
 - **Draw order is depth, not the layer list.** In 3D the layer order does not decide what covers what. A normal-blend smoke layer born inside an additive fireball can draw over it as a grey blob. Start the smoke after the fire peaks (a later burst), give its ramp an alpha of 0 at birth, or spawn it around the fire rather than inside it.
+- **Colliders act on every layer.** A path collider (`path.collider`, a horizontal line is a floor through all depth) pushes every particle layer in the project, even layers in a hidden group or another effect. Particles born below a floor get stuck under it. Keep floors only in projects or clips that need them, and spawn above them.
 - **Scale and perspective.** Sprites near the camera get bigger and far ones smaller. Keep the effect's centre near Z 0 unless it should sit in front of or behind something, and check sizes at the distance the game camera will actually use.
 - **Light in the scene.** The particles are not lit by the scene. Colour shading (darker cool shadow side, warm lit side) has to come from the ramp and the texture, as in 2D.
+
+## Craft that makes 3D effects read well
+
+These are optional techniques that can help; pick the ones that fit the effect.
+
+- **Stages in time.** Anticipation, then the hit, then the aftermath. A telegraph (glow, charge-up, ground marking) starts at least 0.25 s before the hit, and about 0.65 s if the player has to react to it. Put a short contact flash on the impact frame itself.
+- **Fast then slow.** Debris and sparks start fast and slow down quickly (damping or drag); smoke and dust arrive a little later and move slower and longer. The contrast is what sells the force.
+- **Variation in threes.** Mix about three sizes, three speeds and three rhythms (a big slow layer, a medium layer, many small quick ones). One size of everything reads as a texture, not as an event.
+- **One job per layer.** Build from layered single-purpose emitters (flash, core, sparks, debris, smoke, ground ring, lingering motes) rather than one emitter doing everything. Each can then get its own facing, blend and timing.
+- **Blend by material.** Additive for light (flash, fire, glow, sparks, magic); normal blend for matter (smoke, dust, rocks, coins). Normal-blend smoke over additive light also gives the effect a darker edge to read against.
+- **Smoke that does not repeat.** A single soft billowy puff texture with a slow random spin (about ±20–40°/s), growing and fading, reads better than an eroding flipbook in 3D, where flipbook frames turn into visible balls.
+- **Readable silhouette.** Check the shape at the size the game shows it. If the effect is a blob at game distance, push contrast between core and edges and cut layers that only add haze.
+- **Check every angle and distance.** Front, three-quarter, side and top, close and far. A 3D effect is judged from the worst angle the game allows.
+- **Textures.** Drawing textures procedurally (soft puff, flame tongue, ring, rock chip, glint, coin, rune circle, bolt) and importing them works well. Keep them white or neutral and colour them with ramps, so one texture serves many effects.
 
 ## Checking it
 
@@ -61,13 +84,9 @@ Read this before converting a 2D recipe. These defaults are the most common caus
 - To see 3D, use `slotfx_bake_timeline_preview` with `renderSpritesheet: true` and `view3d: { eye, target }` in project pixels (y down, z toward the viewer). Builds whose MCP server dropped `view3d` rendered every camera from the front; if a side view and a front view come back identical, the camera is not being applied.
 - Render at least three cameras on the same frame: front; three-quarter from above (for a 1280×720 canvas, eye about `{1200, 120, 620}` looking at the effect); and side, nearly level (eye about `{1500, ycentre, 60}`). Add a view from above for anything on the ground. On a canvas of H px height the front camera stands about `H / (2·tan 22.5°)` ≈ 1.21 × H in front of the canvas.
 - Use `uniformGrid: true` so frames keep their order and position. The sheet is transparent: white and pale additive light can vanish on a light image viewer, so judge glows with that in mind (or with `imageOutput: "file"` over a dark background when your client can).
-- Check against these failure signs: the side view is a thin line that should be a volume; a disc or ring turns into a ball; the core is a white blob; a grey smoke disc covers the fire; a ground ring stands upright; debris all show the same face.
+- Check against these failure signs: the side view is a thin line that should be a volume; a disc or ring turns into a ball; the core is a white blob; a grey smoke disc covers the fire; a ground ring stands upright; debris all show the same face; a beam or bolt runs past the ground in the top view; sprites poke below the floor; orbiting particles drift outward.
 - For many copies, measure on the target 3D runtime with [performance](../slot-vfx-performance/SKILL.md) before choosing counts, and consider `farDetail`.
 
-## Starting points (tested on a 1280×720 canvas, Three.js bake)
+## Tested recipes
 
-These turned the converted 2D recipes into effects that held up from the side. Tune to the scene.
-
-- **Campfire:** flame and heart rectangles with `thickness` about their width (80 for a 90 px fire) and `jiggleZ` 50–80; body alpha peaks about 0.6; embers `thickness` 90, `jiggleZ` 70; smoke `thickness` 70, `jiggleZ` 40; a flat floor light (`facing: "flat"`, `facingTilt.x` 90, about 300 px, additive, alpha about 0.45) at the ground line.
-- **Explosion:** fireball, flash and sparks as camera-facing spheres (360 spread); a flat ground dust ring at the floor (`facingTilt.x` 90) expanding over about 0.35 s; debris tumbling at 420 ± 240°/s with 20×9 px chips; smoke burst at 0.3 s with ramp alpha 0 → 0.4 → 0.
-- **Portal (vertical, facing the viewer):** swirl from a ring (inner 150, outer 170) launched inward with tangential acceleration about 900 and radial about −260 (origin at the emitter), Face Direction on, `thickness` 6; rim motes on a ring with `thickness` 8; the void as one `facing: "flat"` card; a soft camera-facing glow behind at low alpha. For a portal on the floor, add `tilt.x` 90 to the ring layers and `facingTilt.x` 90 to the void.
+[references/3d-recipes.md](references/3d-recipes.md) has full layer settings, tested from four cameras, for a ground slam, a magic circle summon, a dust tornado, a coin fountain, a shield dome, a lightning strike and a fire, plus a campfire, an explosion and a portal, with the textures each uses and a speed check. Read the closest one before building, and adapt it rather than starting from zero.
